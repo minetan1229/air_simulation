@@ -799,10 +799,13 @@ def test_the_same_seed_produces_the_same_result(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # the API
 # ---------------------------------------------------------------------------
-def test_the_api_exposes_the_research_contract(tmp_path: Path) -> None:
+def test_the_api_exposes_the_research_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The blueprint answers with the documented payload."""
     from app import create_app
 
+    monkeypatch.setenv("GA_ALLOWED_DIRS", str(tmp_path))
     app = create_app()
     app.config["TESTING"] = True
     with app.test_client() as client:
@@ -955,12 +958,15 @@ def test_the_run_works_without_a_progress_listener(tmp_path: Path) -> None:
     assert int(summary["evaluations"]) > 0
 
 
-def test_the_api_publishes_the_live_progress_of_a_running_run(tmp_path: Path) -> None:
+def test_the_api_publishes_the_live_progress_of_a_running_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The status of a running run carries the progress of the generations."""
     import time
 
     from app import create_app
 
+    monkeypatch.setenv("GA_ALLOWED_DIRS", str(tmp_path))
     app = create_app()
     app.config["TESTING"] = True
     with app.test_client() as client:
@@ -1959,12 +1965,15 @@ def test_the_published_result_carries_its_provenance(tmp_path: Path) -> None:
     assert flight["limitations"] == result["limitations"]
 
 
-def test_the_api_publishes_the_provenance_of_the_result(tmp_path: Path) -> None:
+def test_the_api_publishes_the_provenance_of_the_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The HTTP answer carries the four provenance keys as well."""
     import time
 
     from app import create_app
 
+    monkeypatch.setenv("GA_ALLOWED_DIRS", str(tmp_path))
     app = create_app()
     app.config["TESTING"] = True
     with app.test_client() as client:
