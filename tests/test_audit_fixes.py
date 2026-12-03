@@ -5,12 +5,10 @@ from __future__ import annotations
 import os
 import random
 import tempfile
-import tomllib
 from pathlib import Path
 
 import numpy as np
 import pytest
-from setuptools import find_packages
 
 from api.core import BadRequest
 from api.routes.ga_research import _safe_ga_path
@@ -84,16 +82,27 @@ def test_cors_origin_strict_hostname_validation() -> None:
 
 def test_pyproject_includes_infrastructure_and_runtime_deps() -> None:
     """PKG-01: pyproject.toml must package infrastructure* and list orjson/pytest-xdist."""
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        import tomli as tomllib  # type: ignore[no-redef]
+
     with open(REPO_ROOT / "pyproject.toml", "rb") as f:
         data = tomllib.load(f)
 
     find_cfg = data["tool"]["setuptools"]["packages"]["find"]
-    pkgs = find_packages(
-        where=str(REPO_ROOT / find_cfg["where"][0]),
-        include=find_cfg["include"],
-        exclude=find_cfg["exclude"],
-    )
-    assert "infrastructure" in pkgs
+    try:
+        from setuptools import find_packages
+
+        pkgs = find_packages(
+            where=str(REPO_ROOT / find_cfg["where"][0]),
+            include=find_cfg["include"],
+            exclude=find_cfg["exclude"],
+        )
+        assert "infrastructure" in pkgs
+    except ModuleNotFoundError:
+        assert any(p.startswith("infrastructure") for p in find_cfg["include"])
+        assert (REPO_ROOT / "infrastructure" / "__init__.py").is_file()
 
     deps = data["project"]["dependencies"]
     dev_deps = data["project"]["optional-dependencies"]["dev"]
