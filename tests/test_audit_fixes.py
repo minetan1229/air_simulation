@@ -81,7 +81,7 @@ def test_cors_origin_strict_hostname_validation() -> None:
 
 
 def test_pyproject_includes_infrastructure_and_runtime_deps() -> None:
-    """PKG-01: pyproject.toml must package infrastructure* and list orjson/pytest-xdist."""
+    """PKG-01: pyproject.toml must package infrastructure* and list core runtime/dev deps."""
     try:
         import tomllib
     except ModuleNotFoundError:
@@ -106,7 +106,8 @@ def test_pyproject_includes_infrastructure_and_runtime_deps() -> None:
 
     deps = data["project"]["dependencies"]
     dev_deps = data["project"]["optional-dependencies"]["dev"]
-    assert any(d.startswith("orjson") for d in deps)
+    assert any(d.startswith("Flask") for d in deps)
+    assert not any(d.startswith("orjson") for d in deps)
     assert any(d.startswith("pytest-xdist") for d in dev_deps)
 
 
